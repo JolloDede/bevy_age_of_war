@@ -60,6 +60,7 @@
 
               just
               wasm-bindgen-cli_0_2_108
+              binaryen
             ];
             RUST_SRC_PATH = "${pkgs.rust.packages.stable.rustPlatform.rustLibSrc}";
             RUST_BACKTRACE = 1;

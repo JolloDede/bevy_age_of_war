@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-bevy = { version = "0.18.0", features = ["mp3"] }
+bevy = { version = "0.18.0", default-features = false, features = ["2d", "mp3"] }
 rand = "0.10.2"
 getrandom = { version = "0.4.3", features = ["wasm_js"] }
 strum = { version = "0.28.0", features = ["derive"] }
@@ -16,3 +16,10 @@ opt-level = 1
 # Enable a large amount of optimization in the dev profile for dependencies.
 [profile.dev.package."*"]
 opt-level = 3
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "s"      # try "z" for smaller; check the game still runs smoothly
+lto = "fat"          # optimise across all crates, removes unused Bevy code
+codegen-units = 1    # slower build, smaller and faster output
+strip = true         # remove debug info and symbol names
