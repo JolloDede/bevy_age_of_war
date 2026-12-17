@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" style="display: flex; width: 100%; height: 100%; overflow: hidden;">
+
+<body style="display: flex; width: 100%; height: 100%; margin: 0; overflow: hidden;">
+  <style>
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  </style>
+  <script type="module">
+    import init from './ageofwar.js'
+
+    // Tells the page that embeds this game when it is running, so its loading
+    // spinner stays up while the .wasm file downloads (see project-loader.js).
+    const report = (type) => parent.postMessage({ type: `project-entry:${type}` }, "*");
+    report("loading");
+
+    // Report ready after the game has drawn its first frames.
+    const reportReady = () =>
+      requestAnimationFrame(() => requestAnimationFrame(() => report("ready")));
+
+    const wasm = new Request(
+      './ageofwar_bg.wasm',
+      { cache: 'force-cache' },
+    );
+
+    init(wasm).then(reportReady, (error) => {
+      // winit starts its event loop by throwing this; the game is running.
+      if (error?.message?.startsWith("Using exceptions for control flow, don't mind me. This isn't actually an error!")) {
+        reportReady();
+        return;
+      }
+      report("error");
+      throw error;
+    });
+  </script>
+</body>
+
+</html>
